@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIDetect — Перевірка на плагіат</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--surf:#12151c;--surf2:#1a1e28;--bord:#252a38;--acc:#4fffb0;--txt:#e8eaf0;--mut:#7a8099;--ai:#ff6b6b;--mix:#ffc46b;--blue:#6b8cff;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:'DM Sans',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(107,140,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(107,140,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:13px 28px;background:rgba(10,12,16,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--bord);gap:10px;flex-wrap:wrap;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--txt);}
+.logo-icon{width:30px;height:30px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo em{color:var(--acc);font-style:normal;}
+.nav-links{display:flex;gap:3px;background:var(--surf);border:1px solid var(--bord);border-radius:11px;padding:3px;}
+.nl{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:500;color:var(--mut);cursor:pointer;text-decoration:none;transition:all .2s;white-space:nowrap;}
+.nl:hover{color:var(--txt);background:var(--surf2);}
+.nl.active{background:var(--blue);color:#fff;font-weight:700;}
+.hero{position:relative;z-index:1;padding:48px 28px 32px;max-width:900px;margin:0 auto;text-align:center;}
+.badge{display:inline-flex;align-items:center;gap:7px;background:rgba(107,140,255,.08);border:1px solid rgba(107,140,255,.2);border-radius:100px;padding:5px 14px;font-size:11px;font-weight:600;color:var(--blue);letter-spacing:.5px;text-transform:uppercase;margin-bottom:18px;}
+.badge::before{content:'';width:6px;height:6px;background:var(--blue);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(28px,5vw,48px);line-height:1.1;letter-spacing:-1.5px;margin-bottom:12px;}
+.hero h1 span{color:var(--blue);}
+.hero p{color:var(--mut);font-size:14px;line-height:1.6;max-width:500px;margin:0 auto 32px;font-weight:300;}
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto 20px;padding:0 28px;}
+.card{background:var(--surf);border:1px solid var(--bord);border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.card-top{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--bord);gap:8px;flex-wrap:wrap;}
+.wc{font-size:12px;color:var(--mut);}
+.wc strong{color:var(--txt);}
+.smpl-btns{display:flex;gap:5px;}
+.smpl{background:var(--surf2);border:1px solid var(--bord);color:var(--mut);border-radius:7px;padding:4px 11px;font-size:11px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.smpl:hover{color:var(--txt);border-color:rgba(107,140,255,.4);}
+textarea{width:100%;background:transparent;border:none;outline:none;resize:none;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.75;font-weight:300;padding:20px;caret-color:var(--blue);min-height:220px;}
+textarea::placeholder{color:var(--mut);font-style:italic;}
+.card-bot{padding:13px 18px;border-top:1px solid var(--bord);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.disc{font-size:10px;color:var(--mut);max-width:420px;line-height:1.5;}
+.btn-main{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:11px 24px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-main:hover{opacity:.85;}
+.btn-main:active{transform:scale(.97);}
+.results-area{display:none;flex-direction:column;gap:16px;padding:20px;}
+.score-banner{border-radius:14px;padding:20px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.sb-low{background:rgba(79,255,176,.08);border:1px solid rgba(79,255,176,.25);}
+.sb-mid{background:rgba(255,196,107,.08);border:1px solid rgba(255,196,107,.25);}
+.sb-high{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.25);}
+.sb-pct{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;line-height:1;}
+.sb-info{display:flex;flex-direction:column;gap:4px;}
+.sb-label{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+.sb-sub{font-size:12px;color:var(--mut);font-weight:300;}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+.stat-box{background:var(--surf2);border:1px solid var(--bord);border-radius:10px;padding:14px;}
+.stat-box span:first-child{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:4px;}
+.stat-box span:last-child{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+.hl-block{background:var(--surf2);border:1px solid var(--bord);border-radius:12px;padding:16px;}
+.hl-block h3{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+.legend{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap;}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);}
+.leg-dot{width:9px;height:9px;border-radius:2px;}
+.hl-txt{font-size:14px;line-height:1.85;font-weight:300;}
+.plag-w{background:rgba(107,140,255,.2);border-bottom:2px solid var(--blue);border-radius:2px;padding:0 1px;cursor:default;}
+.rep-w{background:rgba(255,196,107,.18);border-bottom:2px solid var(--mix);border-radius:2px;padding:0 1px;cursor:default;}
+@media(max-width:640px){nav{padding:10px 14px;}.nav-links{display:none;}.hero{padding:32px 14px 20px;}.wrap{padding:0 14px;}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="index.html"><div class="logo-icon">🔎</div>AI<em>Detect</em></a>
+  <div class="nav-links">
+    <a class="nl" href="index.html">🔍 ШІ Детектор</a>
+    <a class="nl active" href="plagiarism.html">🔎 Плагіат</a>
+    <a class="nl" href="humanizer.html">🧑 Гуманізатор</a>
+  </div>
+</nav>
+ 
+<section class="hero">
+  <div class="badge">Локальний аналіз</div>
+  <h1>Перевірка тексту на<br><span>плагіат</span></h1>
+  <p>Знаходить повторювані фрази, шаблонні кліше та скопійовані конструкції. Без реєстрації та API.</p>
+</section>
+ 
+<div class="wrap">
+  <div class="card">
+    <div class="card-top">
+      <span class="wc">Слів: <strong id="wc">0</strong></span>
+      <div class="smpl-btns">
+        <button class="smpl" onclick="loadDemo()">📋 Демо-текст</button>
+        <button class="smpl" onclick="clearAll()">✕ Очистити</button>
+      </div>
+    </div>
+    <textarea id="txt" placeholder="Вставте текст для перевірки на плагіат…&#10;&#10;Алгоритм шукає: повторювані фрази (4+ слів), шаблонні кліше, одноманітні конструкції." oninput="updateWC()"></textarea>
+    <div class="results-area" id="res">
+      <div class="score-banner" id="banner">
+        <span class="sb-pct" id="pct">0%</span>
+        <div class="sb-info">
+          <span class="sb-label" id="verdict">–</span>
+          <span class="sb-sub" id="verdict-sub">–</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><span>Повтори фраз</span><span id="s-rep" style="color:var(--mix)">0</span></div>
+        <div class="stat-box"><span>Знайдено кліше</span><span id="s-cli" style="color:var(--blue)">0</span></div>
+        <div class="stat-box"><span>Унікальних слів</span><span id="s-uniq" style="color:var(--acc)">0</span></div>
+        <div class="stat-box"><span>Всього слів</span><span id="s-total" style="color:var(--txt)">0</span></div>
+      </div>
+      <div class="hl-block">
+        <h3>Позначений текст</h3>
+        <div class="legend">
+          <div class="leg"><div class="leg-dot" style="background:rgba(107,140,255,.5)"></div>Шаблонне кліше</div>
+          <div class="leg"><div class="leg-dot" style="background:rgba(255,196,107,.5)"></div>Повторювана фраза</div>
+        </div>
+        <div class="hl-txt" id="hlt"></div>
+      </div>
+    </div>
+    <div class="card-bot">
+      <p class="disc">⚠️ Локальний алгоритм. Не замінює повноцінну перевірку через зовнішні бази.</p>
+      <button class="btn-main" onclick="analyze()">Перевірити</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+var cliches=["важливо зазначити","крім того","отже","таким чином","зокрема","слід підкреслити","варто звернути увагу","в цілому","на завершення","іншими словами","необхідно відзначити","перш за все","з одного боку","з іншого боку","підсумовуючи","furthermore","moreover","in conclusion","it is important to note","in summary","to summarize","additionally","in addition","on the other hand","first and foremost","it should be noted","as a result","in other words","it is worth noting"];
+var demoText="Важливо зазначити, що сучасні технології відіграють ключову роль у розвитку суспільства. Крім того, цифрова трансформація охоплює всі сфери людської діяльності. Таким чином, підприємства змушені адаптуватися до нових умов ринку. Отже, інновації стають необхідною умовою конкурентоспроможності. Слід підкреслити, що інвестиції в технології забезпечують довгострокове зростання. В цілому, цифрова економіка відкриває нові можливості для бізнесу та суспільства.";
+function updateWC(){var w=document.getElementById('txt').value.trim().split(/\s+/).filter(function(x){return x.length>0;});document.getElementById('wc').textContent=w.length;}
+function loadDemo(){document.getElementById('txt').value=demoText;updateWC();}
+function clearAll(){document.getElementById('txt').value='';updateWC();document.getElementById('res').style.display='none';}
+function analyze(){
+  var text=document.getElementById('txt').value.trim();
+  if(!text){alert('Введіть текст для аналізу.');return;}
+  var words=text.toLowerCase().split(/\s+/);
+  var total=words.length;
+  var unique=new Set(words).size;
+  // n-gram repeats
+  var ngrams={};
+  for(var i=0;i<=words.length-4;i++){var g=words.slice(i,i+4).join(' ');ngrams[g]=(ngrams[g]||0)+1;}
+  var reps=Object.keys(ngrams).filter(function(k){return ngrams[k]>1;});
+  // clichés
+  var low=text.toLowerCase();
+  var found=cliches.filter(function(c){return low.indexOf(c)>=0;});
+  // score
+  var repScore=Math.min(55,reps.length*12);
+  var cliScore=Math.min(45,found.length*9);
+  var total_score=Math.min(100,repScore+cliScore);
+  // highlight
+  var hl=text;
+  found.forEach(function(c){
+    var re=new RegExp(c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    hl=hl.replace(re,function(m){return '<span class="plag-w" title="Кліше: '+c+'">'+m+'</span>';});
+  });
+  // highlight repeated ngrams (top 3)
+  reps.slice(0,3).forEach(function(g){
+    var re=new RegExp(g.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    hl=hl.replace(re,function(m){return '<span class="rep-w" title="Повторювана фраза">'+m+'</span>';});
+  });
+  // verdict
+  var banner=document.getElementById('banner');
+  var verdict,sub,col;
+  if(total_score>=60){verdict='Високий ризик плагіату';sub='Текст містить багато шаблонних конструкцій';col='#ff6b6b';banner.className='score-banner sb-high';}
+  else if(total_score>=25){verdict='Середній ризик';sub='Виявлено деякі повтори та кліше';col='#ffc46b';banner.className='score-banner sb-mid';}
+  else{verdict='Низький ризик';sub='Текст виглядає переважно оригінальним';col='#4fffb0';banner.className='score-banner sb-low';}
+  document.getElementById('pct').textContent=total_score+'%';
+  document.getElementById('pct').style.color=col;
+  document.getElementById('verdict').textContent=verdict;
+  document.getElementById('verdict').style.color=col;
+  document.getElementById('verdict-sub').textContent=sub;
+  document.getElementById('s-rep').textContent=reps.length;
+  document.getElementById('s-cli').textContent=found.length;
+  document.getElementById('s-uniq').textContent=unique;
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('hlt').innerHTML=hl;
+  var res=document.getElementById('res');res.style.display='flex';res.style.flexDirection='column';
+}
+</script>
+</body>
+</html>

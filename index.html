@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIDetect — ШІ Детектор</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--surf:#12151c;--surf2:#1a1e28;--bord:#252a38;--acc:#4fffb0;--txt:#e8eaf0;--mut:#7a8099;--ai:#ff6b6b;--mix:#ffc46b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:'DM Sans',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(79,255,176,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(79,255,176,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:13px 28px;background:rgba(10,12,16,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--bord);gap:10px;flex-wrap:wrap;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--txt);}
+.logo-icon{width:30px;height:30px;background:var(--acc);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo em{color:var(--acc);font-style:normal;}
+.nav-links{display:flex;gap:3px;background:var(--surf);border:1px solid var(--bord);border-radius:11px;padding:3px;}
+.nl{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:500;color:var(--mut);cursor:pointer;text-decoration:none;transition:all .2s;white-space:nowrap;}
+.nl:hover{color:var(--txt);background:var(--surf2);}
+.nl.active{background:var(--acc);color:#000;font-weight:700;}
+.hero{position:relative;z-index:1;padding:48px 28px 32px;max-width:900px;margin:0 auto;text-align:center;}
+.badge{display:inline-flex;align-items:center;gap:7px;background:rgba(79,255,176,.08);border:1px solid rgba(79,255,176,.2);border-radius:100px;padding:5px 14px;font-size:11px;font-weight:600;color:var(--acc);letter-spacing:.5px;text-transform:uppercase;margin-bottom:18px;}
+.badge::before{content:'';width:6px;height:6px;background:var(--acc);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(28px,5vw,48px);line-height:1.1;letter-spacing:-1.5px;margin-bottom:12px;}
+.hero h1 span{color:var(--acc);}
+.hero p{color:var(--mut);font-size:14px;line-height:1.6;max-width:500px;margin:0 auto 32px;font-weight:300;}
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto 20px;padding:0 28px;}
+.card{background:var(--surf);border:1px solid var(--bord);border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.card-top{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--bord);gap:8px;flex-wrap:wrap;}
+.wc{font-size:12px;color:var(--mut);}
+.wc strong{color:var(--txt);}
+.smpl-btns{display:flex;gap:5px;}
+.smpl{background:var(--surf2);border:1px solid var(--bord);color:var(--mut);border-radius:7px;padding:4px 11px;font-size:11px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.smpl:hover{color:var(--txt);border-color:rgba(79,255,176,.3);}
+.card-body{display:grid;grid-template-columns:1fr 265px;min-height:290px;}
+.bdr{border-right:1px solid var(--bord);}
+textarea{width:100%;height:100%;min-height:290px;background:transparent;border:none;outline:none;resize:none;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.75;font-weight:300;padding:20px;caret-color:var(--acc);}
+textarea::placeholder{color:var(--mut);font-style:italic;}
+.res-panel{padding:20px 16px;display:flex;flex-direction:column;gap:12px;}
+.ph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:12px;text-align:center;padding:10px;}
+.ph span:first-child{font-size:24px;opacity:.35;}
+.ring-wrap{position:relative;width:104px;height:104px;margin:0 auto;}
+.ring-svg{transform:rotate(-90deg);width:104px;height:104px;}
+.r-bg{fill:none;stroke:var(--bord);stroke-width:8;}
+.r-fill{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:283;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1),stroke .4s;}
+.ring-lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-pct{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;line-height:1;transition:color .4s;}
+.ring-sub{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;}
+.score-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;text-align:center;transition:color .4s;}
+.breakdown{display:flex;flex-direction:column;gap:8px;}
+.brow{display:flex;flex-direction:column;gap:3px;}
+.blbl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);}
+.blbl span:last-child{font-weight:600;color:var(--txt);}
+.bbar{height:4px;background:var(--surf2);border-radius:3px;overflow:hidden;}
+.bfill{height:100%;border-radius:3px;width:0%;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.f-ai{background:var(--ai);}
+.f-mix{background:var(--mix);}
+.f-hum{background:var(--acc);}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid var(--bord);padding-top:10px;}
+.mbox{background:var(--surf2);border-radius:8px;padding:8px;}
+.mbox span:first-child{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;display:block;}
+.mbox span:last-child{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.sens-row{padding:9px 18px;border-top:1px solid var(--bord);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.sens-lbl{font-size:11px;color:var(--mut);white-space:nowrap;}
+.sens-lbl strong{color:var(--acc);}
+input[type=range]{flex:1;min-width:80px;accent-color:var(--acc);cursor:pointer;}
+.card-bot{padding:13px 18px;border-top:1px solid var(--bord);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.disc{font-size:10px;color:var(--mut);max-width:400px;line-height:1.5;}
+.btn-main{background:var(--acc);color:#000;border:none;border-radius:10px;padding:11px 24px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-main:hover{opacity:.9;}
+.btn-main:active{transform:scale(.97);}
+.hl-sec{background:var(--surf);border:1px solid var(--bord);border-radius:14px;padding:20px;display:none;}
+.hl-sec h3{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;}
+.legend{display:flex;gap:14px;margin-bottom:12px;flex-wrap:wrap;}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);}
+.leg-dot{width:9px;height:9px;border-radius:2px;}
+.hl-txt{font-size:14px;line-height:1.85;font-weight:300;}
+.sh{border-radius:3px;padding:1px 2px;cursor:default;}
+.other-tools{position:relative;z-index:1;max-width:900px;margin:0 auto 0;padding:0 28px 52px;}
+.other-tools h2{font-family:'Syne',sans-serif;font-size:clamp(18px,3vw,26px);font-weight:800;letter-spacing:-.8px;margin-bottom:20px;}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.tool-card-link{background:var(--surf);border:1px solid var(--bord);border-radius:14px;padding:22px;text-decoration:none;color:var(--txt);display:flex;flex-direction:column;gap:10px;transition:border-color .2s,transform .2s;}
+.tool-card-link:hover{border-color:rgba(79,255,176,.4);transform:translateY(-2px);}
+.tc-icon{font-size:28px;}
+.tc-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.tc-desc{font-size:12px;color:var(--mut);line-height:1.6;font-weight:300;}
+.tc-arrow{font-size:11px;color:var(--acc);font-weight:600;margin-top:4px;}
+@media(max-width:640px){nav{padding:10px 14px;}.nav-links{display:none;}.hero{padding:32px 14px 20px;}.wrap{padding:0 14px;}.card-body{grid-template-columns:1fr;}.bdr{border-right:none;border-bottom:1px solid var(--bord);}.other-tools{padding:0 14px 40px;}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="index.html"><div class="logo-icon">🔍</div>AI<em>Detect</em></a>
+  <div class="nav-links">
+    <a class="nl active" href="index.html">🔍 ШІ Детектор</a>
+    <a class="nl" href="plagiarism.html">🔎 Плагіат</a>
+    <a class="nl" href="humanizer.html">🧑 Гуманізатор</a>
+  </div>
+</nav>
+ 
+<section class="hero">
+  <div class="badge">Без API — Повністю локально</div>
+  <h1>Перевір текст на<br><span>штучний інтелект</span></h1>
+  <p>Аналізує ритміку, структуру та мовні паттерни. Працює у браузері — без реєстрації та API-ключів.</p>
+</section>
+ 
+<div class="wrap">
+  <div class="card">
+    <div class="card-top">
+      <span class="wc">Слів: <strong id="wc">0</strong></span>
+      <div class="smpl-btns">
+        <button class="smpl" onclick="loadSample('human')">✍️ Шаблон людини</button>
+        <button class="smpl" onclick="loadSample('ai')">🤖 Шаблон ШІ</button>
+        <button class="smpl" onclick="clearAll()">✕ Очистити</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bdr">
+        <textarea id="txt" placeholder="Вставте або введіть текст для аналізу…&#10;&#10;Алгоритм аналізує: варіативність речень, маркери ШІ, ритміку структури." oninput="updateWC()"></textarea>
+      </div>
+      <div class="res-panel">
+        <div class="ph" id="ph"><span>🤖</span><span>Введіть текст і натисніть<br><strong style="color:var(--txt)">«Аналізувати»</strong></span></div>
+        <div id="rs" style="display:none;flex-direction:column;gap:12px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 100 100">
+                <circle class="r-bg" cx="50" cy="50" r="45"/>
+                <circle class="r-fill" id="rf" cx="50" cy="50" r="45"/>
+              </svg>
+              <div class="ring-lbl"><span class="ring-pct" id="rp">–</span><span class="ring-sub">AI Score</span></div>
+            </div>
+            <span class="score-title" id="st">–</span>
+          </div>
+          <div class="breakdown">
+            <div class="brow"><div class="blbl"><span>🤖 AI-генерований</span><span id="ap">–%</span></div><div class="bbar"><div class="bfill f-ai" id="af"></div></div></div>
+            <div class="brow"><div class="blbl"><span>🔀 Змішаний</span><span id="mp">–%</span></div><div class="bbar"><div class="bfill f-mix" id="mf"></div></div></div>
+            <div class="brow"><div class="blbl"><span>✍️ Людський</span><span id="hp">–%</span></div><div class="bbar"><div class="bfill f-hum" id="hf"></div></div></div>
+          </div>
+          <div class="mrow">
+            <div class="mbox"><span>Ритміка</span><span id="mb" style="color:var(--acc)">–</span></div>
+            <div class="mbox"><span>Маркери ШІ</span><span id="mm" style="color:var(--ai)">–</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sens-row">
+      <span class="sens-lbl">Чутливість: <strong id="sv">50%</strong></span>
+      <input type="range" id="sl" min="10" max="100" value="50" oninput="document.getElementById('sv').textContent=this.value+'%'">
+    </div>
+    <div class="card-bot">
+      <p class="disc">⚠️ Локальний алгоритм. Результати орієнтовні.</p>
+      <button class="btn-main" onclick="analyze()">Аналізувати</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="wrap">
+  <div class="hl-sec" id="hls">
+    <h3>Детальний аналіз речень</h3>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:rgba(255,107,107,.7)"></div>AI-генероване</div>
+      <div class="leg"><div class="leg-dot" style="background:rgba(255,196,107,.6)"></div>Підозріле</div>
+      <div class="leg"><div class="leg-dot" style="background:transparent;border:1px solid var(--bord)"></div>Людське</div>
+    </div>
+    <div class="hl-txt" id="hlt"></div>
+  </div>
+</div>
+ 
+<section class="other-tools">
+  <h2>Інші інструменти</h2>
+  <div class="tools-grid">
+    <a class="tool-card-link" href="plagiarism.html">
+      <span class="tc-icon">🔎</span>
+      <span class="tc-title">Перевірка на плагіат</span>
+      <span class="tc-desc">Знаходить повторювані фрази, шаблонні кліше та скопійовані конструкції у тексті.</span>
+      <span class="tc-arrow">Відкрити →</span>
+    </a>
+    <a class="tool-card-link" href="humanizer.html">
+      <span class="tc-icon">🧑</span>
+      <span class="tc-title">Гуманізатор тексту</span>
+      <span class="tc-desc">Перетворює AI-текст на природний: прибирає кліше, додає розмовні слова та варіює речення.</span>
+      <span class="tc-arrow">Відкрити →</span>
+    </a>
+  </div>
+</section>
+ 
+<script>
+var samples={
+  ai:"Штучний інтелект створює тексти на основі глибокого навчання. Важливо зазначити, що алгоритми оптимізують кожне слово для максимальної передбачуваності. Крім того, структура речень зазвичай залишається дуже стабільною. Отже, автоматично згенерований контент має низьку варіативність довжини речень та високу регулярність шаблонів. Таким чином, детекція базується на математичних моделях мови. Слід підкреслити, що сучасні мовні моделі демонструють вражаючу здатність генерувати граматично бездоганні тексти.",
+  human:"Слухай, я вчора нарешті спробував той новий сервіс, про який всі гудуть. Чесно кажучи, враження дуже змішані — дизайн стильний, але все постійно підвисає! Думаю, поки що повернуся до старої перевіреної програми. Хоча, хто знає... може розробники нарешті випустять нормальне оновлення. Вчора ще й зустрів Сашка — він каже взагалі не користується такими штуками."
+};
+var aiKW=["важливо зазначити","крім того","отже","таким чином","зокрема","слід підкреслити","варто звернути увагу","в цілому","на завершення","іншими словами","необхідно відзначити","варто зазначити","перш за все","з одного боку","з іншого боку","підсумовуючи","furthermore","moreover","in conclusion","it is important to note","in summary","to summarize","additionally","in addition","on the other hand","first and foremost","it should be noted"];
+function updateWC(){var w=document.getElementById('txt').value.trim().split(/\s+/).filter(function(x){return x.length>0;});document.getElementById('wc').textContent=w.length;}
+function loadSample(t){document.getElementById('txt').value=samples[t];updateWC();}
+function clearAll(){document.getElementById('txt').value='';updateWC();document.getElementById('hls').style.display='none';document.getElementById('ph').style.display='flex';document.getElementById('rs').style.display='none';}
+function analyze(){
+  var text=document.getElementById('txt').value.trim();
+  if(!text){alert('Введіть текст для аналізу.');return;}
+  var sens=parseInt(document.getElementById('sl').value)/50;
+  var sentences=text.match(/[^.!?]+[.!?]+/g)||[text];
+  sentences=sentences.map(function(s){return s.trim();}).filter(function(s){return s.length>0;});
+  var totalScore=0,lengths=[],markers=0,parts=[];
+  sentences.forEach(function(s){
+    var words=s.split(/\s+/).filter(function(w){return w.length>0;});
+    var wc=words.length;lengths.push(wc);
+    var score=38;
+    if(wc>=8&&wc<=18)score+=18;else if(wc<4||wc>30)score-=18;else score-=6;
+    var low=s.toLowerCase();var mHere=0;
+    aiKW.forEach(function(kw){if(low.indexOf(kw)>=0){mHere++;markers++;}});
+    score+=mHere*28;
+    var sp=(s.match(/[!?—…]/g)||[]).length;if(sp>=2)score-=12;else if(sp===0)score+=5;
+    var fp=(low.match(/\b(я|мені|мене|мій|моя|моє|ми|нас|нам)\b/g)||[]).length;if(fp>=2)score-=14;
+    var col=(low.match(/\b(слухай|чесно|мабуть|взагалі|нарешті|якось|хоча)\b/g)||[]).length;if(col>=1)score-=16;
+    score=Math.max(5,Math.min(95,score));totalScore+=score;
+    var prob=Math.min(100,Math.round(score*sens));
+    var bg='transparent';
+    if(prob>=70)bg='rgba(255,107,107,'+(0.15+(prob-70)/100*0.45)+')';
+    else if(prob>=42)bg='rgba(255,196,107,'+(0.12+(prob-42)/60*0.35)+')';
+    var esc=s.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    parts.push('<span class="sh" style="background:'+bg+'" title="AI-ймовірність: '+prob+'%">'+esc+'</span>');
+  });
+  var avg=lengths.reduce(function(a,b){return a+b;},0)/lengths.length;
+  var variance=lengths.reduce(function(a,b){return a+Math.pow(b-avg,2);},0)/lengths.length;
+  var std=parseFloat(Math.sqrt(variance).toFixed(1));
+  var base=totalScore/sentences.length;
+  if(std<2)base+=22;else if(std<4)base+=10;else if(std>7)base-=18;
+  var final=Math.max(0,Math.min(100,Math.round(base*sens)));
+  var aiP,mixP,humP;
+  if(final>=70){aiP=final;mixP=Math.round((100-final)*.7);humP=100-aiP-mixP;}
+  else if(final>=35){mixP=Math.round(final*.6);aiP=final-mixP;humP=100-aiP-mixP;}
+  else{humP=100-final;mixP=Math.round(final*.6);aiP=final-mixP;}
+  humP=Math.max(0,humP);
+  document.getElementById('ph').style.display='none';
+  var rs=document.getElementById('rs');rs.style.display='flex';
+  var offset=283-(final/100)*283;var ring=document.getElementById('rf');ring.style.strokeDashoffset=offset;
+  var col=final>=70?'#ff6b6b':final>=35?'#ffc46b':'#4fffb0';ring.style.stroke=col;
+  document.getElementById('rp').textContent=final+'%';document.getElementById('rp').style.color=col;
+  var title=final>=70?'Переважно AI':final>=35?'Змішаний':'Людський';
+  document.getElementById('st').textContent=title;document.getElementById('st').style.color=col;
+  setTimeout(function(){
+    document.getElementById('ap').textContent=aiP+'%';document.getElementById('mp').textContent=mixP+'%';document.getElementById('hp').textContent=humP+'%';
+    document.getElementById('af').style.width=aiP+'%';document.getElementById('mf').style.width=mixP+'%';document.getElementById('hf').style.width=humP+'%';
+  },80);
+  document.getElementById('mb').textContent=std;document.getElementById('mm').textContent=markers;
+  document.getElementById('hls').style.display='block';document.getElementById('hlt').innerHTML=parts.join(' ');
+}
+</script>
+</body>
+</html>
